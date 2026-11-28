@@ -24,3 +24,11 @@ config ZMK_MOUSE_GESTURE_REL_QUEUE_LEN
     help
       Size of the message queue buffering raw relative mouse movements
       before they are processed into gesture sequences.
+
+config ZMK_BEHAVIOR_OS_SWITCH
+    bool
+    default y
+    depends on DT_HAS_ZMK_BEHAVIOR_OS_SWITCH_ENABLED
+    help
+      &os-switch behavior: picks a Mac or Android XR (XREAL AURA) binding
+      depending on the BLE profile the keyboard is sending to.

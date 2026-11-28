@@ -12,3 +12,8 @@ if(CONFIG_ZMK_MOUSE_GESTURE)
     )
   endif()
 endif()
+
+# OS switch behavior (Mac / Android XR by BLE profile). Central only.
+if ((NOT CONFIG_ZMK_SPLIT) OR CONFIG_ZMK_SPLIT_ROLE_CENTRAL)
+  target_sources_ifdef(CONFIG_ZMK_BEHAVIOR_OS_SWITCH app PRIVATE src/behaviors/behavior_os_switch.c)
+endif()

@@ -36,6 +36,14 @@ roBa 分割キーボードの ZMK ファームウェア設定。右半分にト�
 | 6 | GESTURE | 未使用（予約） |
 | 7 | layer_7 | LANG2 長押し（Bluetooth 設定等） |
 
+## Mac / XREAL AURA（Android XR）自動切替
+
+- BT プロファイル `AURA_BT`（現在 4）に出力しているときだけ Android 用のキーを送り、それ以外（Mac・USB）は Mac 用のキーを送る
+- 仕組み: ローカルモジュールに追加した `zmk,behavior-os-switch`（`zmk-mouse-gesture-multi/src/behaviors/behavior_os_switch.c`）。押した瞬間の出力先で判定するので、再起動・スリープ後も自動で追従する
+- `config/roBa.keymap` 冒頭の `OS_KP(名前, Macのキー, AURAのキー)` で定義し、キーマップやジェスチャーでは `&os_copy` のように使う
+- Mac 専用ショートカットを追加・変更するときは、`&kp LG(...)` を直接書かずに `OS_KP` を追加して AURA 側のキーも決めること
+- このしくみは main のみ（windows-pc には入れていない）
+
 ## マウスジェスチャー設定
 
 ### 仕組み

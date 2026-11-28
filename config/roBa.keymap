@@ -4,6 +4,20 @@
 #include <dt-bindings/zmk/pointing.h>
 #include <mouse-gesture.dtsi>
 
+// ===== Mac / XREAL AURA (Android XR) 自動切替 =====
+// AURA_BT のプロファイルに出力しているときだけ Android 用のキーを送る。
+// それ以外（Mac・USB 接続）は今まで通り Mac 用のキーを送る。
+#define AURA_BT 4
+
+// OS_KP(名前, Mac で送るキー, AURA で送るキー)
+#define OS_KP(name, mac, aura) \
+    name: name { \
+        compatible = "zmk,behavior-os-switch"; \
+        #binding-cells = <0>; \
+        alt-profile = <AURA_BT>; \
+        bindings = <&kp mac>, <&kp aura>; \
+    };
+
 &mt {
     flavor = "balanced";
     quick-tap-ms = <0>;
@@ -35,22 +49,22 @@
 
         desktop_left {
             pattern = <GESTURE_LEFT>;
-            bindings = <&kp LC(LEFT_ARROW)>;
+            bindings = <&os_desk_left>;
         };
 
         desktop_right {
             pattern = <GESTURE_RIGHT>;
-            bindings = <&kp LC(RIGHT_ARROW)>;
+            bindings = <&os_desk_right>;
         };
 
         mission_ctrl {
             pattern = <GESTURE_UP>;
-            bindings = <&kp LC(UP_ARROW)>;
+            bindings = <&os_mission>;
         };
 
         close_tab {
             pattern = <GESTURE_DOWN>;
-            bindings = <&kp LG(W)>;
+            bindings = <&os_close_tab>;
         };
     };
 };
@@ -65,42 +79,42 @@
 
         p_left {
             pattern = <GESTURE_LEFT>;
-            bindings = <&kp LG(LEFT_ARROW)>;
+            bindings = <&os_p_left>;
         };
 
         p_up {
             pattern = <GESTURE_UP>;
-            bindings = <&kp LG(LA(F))>;
+            bindings = <&os_p_up>;
         };
 
         p_right {
             pattern = <GESTURE_RIGHT>;
-            bindings = <&kp LG(RIGHT_ARROW)>;
+            bindings = <&os_p_right>;
         };
 
         p_down {
             pattern = <GESTURE_DOWN>;
-            bindings = <&kp LG(LS(N4))>;
+            bindings = <&os_p_down>;
         };
 
         p_left_down {
             pattern = <GESTURE_LEFT GESTURE_DOWN>;
-            bindings = <&kp LG(N1)>;
+            bindings = <&os_n1>;
         };
 
         p_right_down {
             pattern = <GESTURE_RIGHT GESTURE_DOWN>;
-            bindings = <&kp LG(N4)>;
+            bindings = <&os_n4>;
         };
 
         p_down_left {
             pattern = <GESTURE_DOWN GESTURE_LEFT>;
-            bindings = <&kp LG(N2)>;
+            bindings = <&os_n2>;
         };
 
         p_down_right {
             pattern = <GESTURE_DOWN GESTURE_RIGHT>;
-            bindings = <&kp LG(N3)>;
+            bindings = <&os_n3>;
         };
     };
 };
@@ -125,12 +139,12 @@
 
         close_tab_i {
             pattern = <GESTURE_DOWN>;
-            bindings = <&kp LG(W)>;
+            bindings = <&os_close_tab>;
         };
 
         reopen_tab {
             pattern = <GESTURE_UP>;
-            bindings = <&kp LG(LS(T))>;
+            bindings = <&os_reopen_tab>;
         };
     };
 };
@@ -187,7 +201,7 @@
         };
 
         undo {
-            bindings = <&kp LG(Z)>;
+            bindings = <&os_undo>;
             key-positions = <29 30>;
         };
 
@@ -199,6 +213,13 @@
             #binding-cells = <1>;
             bindings = <&to 0 &macro_param_1to1 &kp MACRO_PLACEHOLDER>;
             label = "TO_LAYER_0";
+        };
+
+        to_layer_0_line_home: to_layer_0_line_home {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&to 0 &os_line_home>;
+            label = "TO_LAYER_0_LINE_HOME";
         };
 
         mb1_to_layer_0: mb1_to_layer_0 {
@@ -239,6 +260,40 @@
     };
 
     behaviors {
+        // ----- Mac / AURA 切替キー（左: Mac、右: AURA） -----
+        OS_KP(os_copy,        LG(C),                  LC(C))
+        OS_KP(os_paste,       LG(V),                  LC(V))
+        OS_KP(os_cut,         LG(X),                  LC(X))
+        OS_KP(os_paste_plain, LG(LS(V)),              LC(LS(V)))
+        OS_KP(os_undo,        LG(Z),                  LC(Z))
+        OS_KP(os_n1,          LG(N1),                 LC(N1))
+        OS_KP(os_n2,          LG(N2),                 LC(N2))
+        OS_KP(os_n3,          LG(N3),                 LC(N3))
+        OS_KP(os_n4,          LG(N4),                 LC(N4))
+        OS_KP(os_line_home,   LC(A),                  HOME)
+        OS_KP(os_sel_home,    LG(LS(LEFT_ARROW)),     LS(HOME))
+        OS_KP(os_sel_end,     LG(LS(RIGHT_ARROW)),    LS(END))
+        // ジェスチャー用
+        OS_KP(os_desk_left,   LC(LEFT_ARROW),         LA(LS(TAB)))     // デスクトップ左 / 前のアプリ
+        OS_KP(os_desk_right,  LC(RIGHT_ARROW),        LA(TAB))         // デスクトップ右 / 次のアプリ
+        OS_KP(os_mission,     LC(UP_ARROW),           LG(TAB))         // Mission Control / 最近のアプリ
+        OS_KP(os_close_tab,   LG(W),                  LC(W))
+        OS_KP(os_reopen_tab,  LG(LS(T)),              LC(LS(T)))
+        OS_KP(os_p_left,      LG(LEFT_ARROW),         LA(LEFT_ARROW))  // 戻る
+        OS_KP(os_p_right,     LG(RIGHT_ARROW),        LA(RIGHT_ARROW)) // 進む
+        OS_KP(os_p_up,        LG(LA(F)),              LG(H))           // AURA: ホーム
+        OS_KP(os_p_down,      LG(LS(N4)),             LG(LC(S)))       // スクリーンショット
+
+        // @ キー長押し Alt / タップ: Mac=Ctrl+A, AURA=Home
+        alt_line_home: alt_line_home {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            flavor = "balanced";
+            tapping-term-ms = <200>;
+            quick-tap-ms = <0>;
+            bindings = <&kp>, <&os_line_home>;
+        };
+
         sticky_layer_for_mouse: sticky_layer_for_mouse {
             compatible = "zmk,behavior-sticky-key";
             #binding-cells = <1>;
@@ -292,7 +347,7 @@
             bindings = <
 &kp Q             &kp W         &kp E         &kp R                   &kp T                                                   &kp Y        &kp U             &mouse_gesture_kp 1 I  &mouse_gesture_kp 0 O  &mouse_gesture_kp 2 P
 &kp A              &kp S         &kp D         &kp F                   &kp G        &trans                       &kp ESCAPE    &kp H        &kp J               &kp K            &kp L               &kp ENTER
-&kp Z              &kp X         &kp C         &kp V                   &kp B        &mt SEMICOLON COLON         &lt 3 LANG1    &mt AT N      &mt UNDERSCORE M    &mt MINUS COMMA    &mt QUESTION DOT       &mt LALT LC(A)
+&kp Z              &kp X         &kp C         &kp V                   &kp B        &mt SEMICOLON COLON         &lt 3 LANG1    &mt AT N      &mt UNDERSCORE M    &mt MINUS COMMA    &mt QUESTION DOT       &alt_line_home LALT 0
 &kp LCTRL  &sk LEFT_ALT  &sk LEFT_WIN  &lt_to_layer_0 7 LANG2  &kp LSHIFT  &lt_to_layer_0 3 LANG1      &lt 2 BACKSPACE  &lt 1 LANG2                              &kp DEL
             >;
 
@@ -302,8 +357,8 @@
         FUNCTION {
             bindings = <
 &trans  &trans  &trans  &trans  &trans                       &kp LPAR  &kp RPAR  &kp PG_DN  &kp PG_UP  &kp F4
-&trans  &trans  &trans  &trans  &trans  &trans      &kp LBKT   &kp RBKT  &kp LG(LS(V))  &kp LG(C)  &kp LG(V)  &kp LG(X)
-&trans  &trans  &trans  &trans  &trans  &trans      &kp LBRC   &kp RBRC    &kp LG(N1)  &kp LG(N2)  &kp LG(N3)  &kp LG(N4)
+&trans  &trans  &trans  &trans  &trans  &trans      &kp LBKT   &kp RBKT  &os_paste_plain  &os_copy  &os_paste  &os_cut
+&trans  &trans  &trans  &trans  &trans  &trans      &kp LBRC   &kp RBRC    &os_n1  &os_n2  &os_n3  &os_n4
 &trans  &trans  &trans  &trans  &trans  &trans      &trans   &trans                          &trans
             >;
         };
@@ -321,7 +376,7 @@
             bindings = <
 &trans          &trans                  &trans          &trans                   &trans     &kp LC(LS(TAB))  &kp UP_ARROW  &kp LC(TAB)  &trans     &trans
 &trans          &trans                  &trans          &trans                   &trans   &trans      &kp HOME  &kp LEFT_ARROW  &kp DOWN_ARROW  &kp RIGHT_ARROW  &kp END  &trans
-&trans          &trans                  &trans          &trans                   &trans   &trans      &trans  &kp LG(LS(LEFT_ARROW))  &trans  &kp LG(LS(RIGHT_ARROW))  &trans  &trans
+&trans          &trans                  &trans          &trans                   &trans   &trans      &trans  &os_sel_home  &trans  &os_sel_end  &trans  &trans
 &trans          &trans                  &trans          &trans                   &trans   &trans      &trans  &trans                          &trans
             >;
 
@@ -332,7 +387,7 @@
             bindings = <
 &to_layer_0 Q  &to_layer_0 W  &to_layer_0 E  &to_layer_0 R  &to_layer_0 T                                           &to_layer_0 Y  &to_layer_0 U  &mouse_gesture_kp 1 I  &mouse_gesture_kp 0 O  &mouse_gesture_kp 2 P
 &to_layer_0 A  &to_layer_0 S  &to_layer_0 D  &to_layer_0 F  &to_layer_0 G  &trans      &to_layer_0 ESCAPE  &to_layer_0 H  &mkp_exit_AML MB1  &mkp_exit_AML MB3  &mkp_exit_AML MB2  &to_layer_0 ENTER
-&to_layer_0 Z  &to_layer_0 X  &to_layer_0 C  &to_layer_0 V  &to_layer_0 B  &to_layer_0 COLON      &to_layer_0 LANG1  &to_layer_0 N  &mkp_exit_AML MB4  &to_layer_0 COMMA  &mkp_exit_AML MB5  &to_layer_0 LC(A)
+&to_layer_0 Z  &to_layer_0 X  &to_layer_0 C  &to_layer_0 V  &to_layer_0 B  &to_layer_0 COLON      &to_layer_0 LANG1  &to_layer_0 N  &mkp_exit_AML MB4  &to_layer_0 COMMA  &mkp_exit_AML MB5  &to_layer_0_line_home
 &to_layer_0 LCTRL  &to_layer_0 LEFT_ALT  &to_layer_0 LEFT_WIN  &to_layer_0 LANG2  &to_layer_0 LSHIFT  &to_layer_0 LANG1      &to_layer_0 BACKSPACE  &to_layer_0 LANG2                                               &to_layer_0 DEL
             >;
         };

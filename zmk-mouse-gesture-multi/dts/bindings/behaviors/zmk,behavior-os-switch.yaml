@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT
+
+description: |
+  OS switch behavior. Sends the first binding normally (Mac) and the second
+  binding while the keyboard is sending to the BLE profile `alt-profile`
+  (e.g. XREAL AURA / Android XR).
+
+compatible: "zmk,behavior-os-switch"
+
+include: zero_param.yaml
+
+properties:
+  bindings:
+    type: phandle-array
+    required: true
+  alt-profile:
+    type: int
+    required: true
